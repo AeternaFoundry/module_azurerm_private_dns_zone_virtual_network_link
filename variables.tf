@@ -22,11 +22,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.private_dns_zone_virtual_network_links : (
+        v.resolution_policy == null || (contains(["Default", "NxDomainRedirect"], v.resolution_policy))
+      )
+    ])
+    error_message = "must be one of: Default, NxDomainRedirect"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.private_dns_zone_virtual_network_links : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
